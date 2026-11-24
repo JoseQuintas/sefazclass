@@ -468,7 +468,9 @@ METHOD Declarar( hDados ) CLASS CIOTClass
 DeclaracaoOperacaoTransporte (servico 03 do DCS PEF v1.2) - a emissao do CIOT.
 hDados com as chaves do DCS; a classe so normaliza o que o chamador costuma
 mandar diferente e nao le tabela do ERP:
-   IdOperacaoTransporte - vazio: chama GerarId() com o CpfCnpjContratante.
+   IdOperacaoTransporte - vazio: chama GerarId() com o CpfCnpjContratado - gerado
+                          com o CNPJ do contratante a ANTT recusa (205, homologacao
+                          em 24/11/2026).
                           Cada GerarId() consome um Id: gravar ::cIdOperacao antes
                           de declarar e reaproveitar numa retentativa (B17 - 219)
    CpfCnpj*             - so digitos (letras mantidas - CNPJ alfanumerico)
@@ -500,7 +502,7 @@ primeira declaracao aceita.
    ::cIdOperacao := CIOT_Escalar( CIOT_Valor( hEnvio, "IdOperacaoTransporte" ) )
 
    IF Empty( ::cIdOperacao )
-      ::GerarId( CIOT_Escalar( CIOT_Valor( hEnvio, "CpfCnpjContratante" ) ) )
+      ::GerarId( CIOT_Escalar( CIOT_Valor( hEnvio, "CpfCnpjContratado" ) ) )
       ::cIdOperacao := ::IdGerado()
       IF Empty( ::cIdOperacao )
          IF ::nStatus == 0
