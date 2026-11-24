@@ -82,6 +82,7 @@ CREATE CLASS CIOTClass
    VAR    cMotivo         INIT ""      // Mensagem devolvida pela ANTT
    VAR    cProtocolo      INIT ""      // Protocolo devolvido pela ANTT
    VAR    cAviso          INIT ""      // AvisoTransportador - apresentacao e impressao obrigatorias
+   VAR    cIdOperacao     INIT ""      // IdOperacaoTransporte da ultima declaracao (12 digitos)
 
    /* uso interno */
 
@@ -100,6 +101,8 @@ CREATE CLASS CIOTClass
    METHOD Cancelar( cCIOT, cMotivo )
    METHOD Retificar( cCIOT, nValorFrete, hCarga, dFimViagem, aOrigemDestino )
    METHOD Encerrar( cCIOT, nPesoCarga, aOrigemDestino )
+   METHOD Declarar( hDados )
+   METHOD CIOT()
    METHOD ConsultarSituacaoTransportador( hData )  INLINE ::Enviar( CIOT_WS_SITUACAO, "POST", hData )
    METHOD ConsultarFrotaTransportador( hData )     INLINE ::Enviar( CIOT_WS_FROTA, "POST", hData )
    METHOD DeclaracaoOperacaoTransporte( hData )    INLINE ::Enviar( CIOT_WS_DECLARACAO, "POST", hData )
@@ -459,6 +462,133 @@ duas chaves vao dentro de DadosCarga; conferir no teste e remover a que sobrar.
    ENDIF
 
    RETURN ::EncerramentoOperacaoTransporte( hData )
+
+METHOD Declarar( hDados ) CLASS CIOTClass
+/*
+DeclaracaoOperacaoTransporte (servico 03 do DCS PEF v1.2) - a emissao do CIOT.
+hDados com as chaves do DCS; a classe so normaliza o que o chamador costuma
+mandar diferente e nao le tabela do ERP:
+   IdOperacaoTransporte - vazio: chama GerarId() com o CpfCnpjContratante.
+                          Cada GerarId() consome um Id: gravar ::cIdOperacao antes
+                          de declarar e reaproveitar numa retentativa (B17 - 219)
+   CpfCnpj*             - so digitos (letras mantidas - CNPJ alfanumerico)
+   RNTRC*               - PadL ate 9 com zeros (B60)
+   DataDeclaracao       - vazio: agora. Fora da contingencia, tolerancia de 15
+                          minutos antes ate 5 depois do horario de Brasilia (B11 - 269)
+   DataInicioViagem e
+   DataFimViagem        - Date ou texto; vai yyyy-MM-dd. Inicio >= hoje (B6) e
+                          ate hoje + 30 dias (B22); fim >= inicio, ate 90 dias
+                          (B21) ou 30 dias no TAC-Agregado (B30)
+   IndContingencia      - vazio: false
+   Veiculos             - placa em maiusculas, sem traco
+Obrigatorios por tipo (TipoOperacao):
+   1 - carga lotacao   : OrigemDestino, DadosCarga, InfIndicadoresOperacionais
+   2 - carga fracionada: OrigemDestino, DadosCarga (com ContratantesCargFrac)
+   3 - TAC-Agregado    : sem OrigemDestino, DadosCarga nem CpfCnpjDestinatario
+InfPagamento e obrigatorio em todos.
+Retorno aceito: CodigoIdentificacaoOperacao (12) + CodigoVerificador (4) = CIOT
+de 16 digitos, em ::CIOT(). AvisoTransportador, quando vier, e de apresentacao
+e impressao obrigatorias (fica em ::cAviso).
+
+ATENCAO - o DCS v1.2 se contradiz no RNTRC do veiculo: a tabela chama de
+RNTRCVeiculo e o exemplo JSON de RNTRC. Vai como o chamador mandar; conferir na
+primeira declaracao aceita.
+*/
+   LOCAL hEnvio, cChave, xValor, xItem
+
+   hEnvio := HB_HClone( hDados )
+   ::cIdOperacao := CIOT_Escalar( CIOT_Valor( hEnvio, "IdOperacaoTransporte" ) )
+
+   IF Empty( ::cIdOperacao )
+      ::GerarId( CIOT_Escalar( CIOT_Valor( hEnvio, "CpfCnpjContratante" ) ) )
+      ::cIdOperacao := ::IdGerado()
+      IF Empty( ::cIdOperacao )
+         IF ::nStatus == 0
+            ::nStatus := CIOT_ERRO_COMUNICACAO
+         ENDIF
+         ::cMotivo := "Nao gerou o IdOperacaoTransporte: " + ::cMotivo
+         RETURN NIL
+      ENDIF
+   ENDIF
+   hEnvio[ "IdOperacaoTransporte" ] := CIOT_SoDigitos( ::cIdOperacao )
+
+   FOR EACH cChave IN { "CpfCnpjContratado", "CpfCnpjContratante", "CpfCnpjDestinatario" }
+      IF HB_HHasKey( hEnvio, cChave )
+         hEnvio[ cChave ] := CIOT_SoDigitos( CIOT_Escalar( hEnvio[ cChave ] ), .T. )
+      ENDIF
+   NEXT
+
+   FOR EACH cChave IN { "RNTRCContratado", "RNTRCContratante" }
+      IF HB_HHasKey( hEnvio, cChave )
+         hEnvio[ cChave ] := CIOT_RNTRC( hEnvio[ cChave ] )
+      ENDIF
+   NEXT
+
+   xValor := CIOT_Valor( hEnvio, "DataDeclaracao" )
+   IF Empty( xValor )
+      hEnvio[ "DataDeclaracao" ] := CIOT_DataHora( Date(), Time() )
+   ENDIF
+
+   FOR EACH cChave IN { "DataInicioViagem", "DataFimViagem" }
+      IF HB_HHasKey( hEnvio, cChave ) .AND. HB_ISDATE( hEnvio[ cChave ] )
+         hEnvio[ cChave ] := Transform( DToS( hEnvio[ cChave ] ), "@R 9999-99-99" )
+      ENDIF
+   NEXT
+
+   IF ! HB_HHasKey( hEnvio, "IndContingencia" )
+      hEnvio[ "IndContingencia" ] := .F.
+   ENDIF
+
+   IF HB_HHasKey( hEnvio, "Veiculos" ) .AND. HB_ISARRAY( hEnvio[ "Veiculos" ] )
+      FOR EACH xItem IN hEnvio[ "Veiculos" ]
+         IF HB_ISHASH( xItem )
+            IF HB_HHasKey( xItem, "Placa" )
+               xItem[ "Placa" ] := Upper( CIOT_SoDigitos( CIOT_Escalar( xItem[ "Placa" ] ), .T. ) )
+            ENDIF
+            FOR EACH cChave IN { "RNTRC", "RNTRCVeiculo" }
+               IF HB_HHasKey( xItem, cChave )
+                  xItem[ cChave ] := CIOT_RNTRC( xItem[ cChave ] )
+               ENDIF
+            NEXT
+         ENDIF
+      NEXT
+   ENDIF
+
+   RETURN ::DeclaracaoOperacaoTransporte( hEnvio )
+
+METHOD CIOT() CLASS CIOTClass
+/*
+CIOT de 16 digitos da ultima declaracao aceita: identificador + verificador
+*/
+   LOCAL cId, cDV
+
+   cId := CIOT_Texto( ::hRetorno, "CodigoIdentificacaoOperacao" )
+   IF Empty( cId )
+      cId := CIOT_Texto( ::hRetorno, "IdOperacaoTransporte" )
+   ENDIF
+   cDV := CIOT_Texto( ::hRetorno, "CodigoVerificador" )
+
+   IF Empty( cId ) .OR. Empty( cDV )
+      RETURN ""
+   ENDIF
+
+   RETURN cId + cDV
+
+STATIC FUNCTION CIOT_RNTRC( xValor )
+/*
+RNTRC numerico da tabela perde zero a esquerda; vai com 9 digitos (B60)
+*/
+   LOCAL cRNTRC
+
+   cRNTRC := IIf( HB_ISNUMERIC( xValor ), HB_NToS( xValor ), CIOT_SoDigitos( CIOT_Escalar( xValor ) ) )
+
+   RETURN IIf( Empty( cRNTRC ), "", PadL( cRNTRC, 9, "0" ) )
+
+STATIC FUNCTION CIOT_DataHora( dData, cHora )
+/*
+formato do DCS para data/hora: yyyy-MM-ddTHH:mm:ss
+*/
+   RETURN Transform( DToS( dData ), "@R 9999-99-99" ) + "T" + cHora
 
 METHOD Sucesso() CLASS CIOTClass
 /*
