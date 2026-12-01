@@ -521,7 +521,7 @@ METHOD QuadroCanhoto() CLASS hbNFeDaNFe
 
 METHOD QuadroNotaFiscal() CLASS hbNFeDaNFe
 
-   LOCAL cTexto, cEmpresaNome
+   LOCAL cTexto, cEmpresaNome, nFontSize
 
    IF ::lFantasiaCabecalho
       cEmpresaNome := ::aEmit[ "xFant" ]
@@ -629,7 +629,14 @@ METHOD QuadroNotaFiscal() CLASS hbNFeDaNFe
    ::DrawBoxTituloTexto( 470, ::nLinhaPdf, 120, 16, "CNPJ/CPF", FormatCnpj( ::aEmit[ "CNPJ" ] ), HPDF_TALIGN_LEFT, ::oPDFFontNormal, 10 )
    IF ::lLayoutReforma
       ::nLinhaPdf -= 16
-      ::DrawBoxTituloTexto( 5, ::nLinhaPdf, 240, 16, "CÓDIGO DO REGIME TRIBUTÁRIO", DescRegimeTributario( ::aEmit[ "CRT" ] ), HPDF_TALIGN_LEFT, ::oPDFFontNormal, 10 )
+      cTexto    := DescRegimeTributario( ::aEmit[ "CRT" ] )
+      nFontSize := 10 // texto longo (CRT 2) reduz a fonte pra caber numa linha
+      HPDF_Page_SetFontAndSize( ::oPDFPage, ::oPDFFontNormal, nFontSize )
+      DO WHILE nFontSize > 5 .AND. HPDF_Page_TextWidth( ::oPDFPage, cTexto ) > 236
+         nFontSize -= 0.5
+         HPDF_Page_SetFontAndSize( ::oPDFPage, ::oPDFFontNormal, nFontSize )
+      ENDDO
+      ::DrawBoxTituloTexto( 5, ::nLinhaPdf, 240, 16, "CÓDIGO DO REGIME TRIBUTÁRIO", cTexto, HPDF_TALIGN_LEFT, ::oPDFFontNormal, nFontSize )
       ::DrawBoxTituloTexto( 245, ::nLinhaPdf, 345, 16, "TIPO DE REGIME DE APURAÇÃO DO IBS E DA CBS", "", HPDF_TALIGN_LEFT, ::oPDFFontNormal, 10 ) // NT 2026.010: tag ainda não definida
    ENDIF
    ::nLinhaPdf -= 17
@@ -1756,7 +1763,9 @@ STATIC FUNCTION DescRegimeTributario( cCRT )
 
    DO CASE
    CASE cCRT == "1" ; cTexto := "1 - SIMPLES NACIONAL"
-   CASE cCRT == "2" ; cTexto := "2 - SIMPLES NACIONAL - EXCESSO DE SUBLIMITE DE RECEITA BRUTA"
+   // CRT 2 abreviado pra caber em fonte 10 (NT 2026.010 nao define o texto nem proibe abreviar)
+   // texto completo do leiaute: "2 - SIMPLES NACIONAL - EXCESSO DE SUBLIMITE DE RECEITA BRUTA" - so cabe com fonte reduzida (~7)
+   CASE cCRT == "2" ; cTexto := "2 - SIMPLES NACIONAL, EXCESSO DE SUBLIMITE"
    CASE cCRT == "3" ; cTexto := "3 - REGIME NORMAL"
    CASE cCRT == "4" ; cTexto := "4 - SIMPLES NACIONAL - MEI"
    OTHERWISE        ; cTexto := cCRT
