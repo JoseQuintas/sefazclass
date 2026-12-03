@@ -106,7 +106,7 @@ METHOD BuscaDadosXML() CLASS hbNFeDaNFCe
 
    ::cXml := XmlToString( ::cXml )
    ::aIde         := XmlToHash( XmlNode( ::cXml, "ide" ), { "tpAmb", "cUF", "serie", "nNF", "dhEmi", "tpEmis" } )
-   ::aEmit        := XmlToHash( XmlNode( ::cXml, "emit" ), { "CNPJ", "CPF", "IE", "xNome", "xLgr", "nro", "xBairro", "xMun", "UF" } )
+   ::aEmit        := XmlToHash( XmlNode( ::cXml, "emit" ), { "CNPJ", "CPF", "IE", "xNome", "xLgr", "nro", "xBairro", "xMun", "UF", "fone" } )
    IF Empty( ::aEmit[ "CNPJ" ] )
       ::aEmit[ "CNPJ" ] := ::aEmit[ "CPF" ]
    ENDIF
@@ -278,6 +278,10 @@ METHOD Cabecalho() CLASS hbNFeDaNFCe
       ::DrawTexto( nPosIni, ::nLinhaPDF, 220, NIL, oElement, HPDF_TALIGN_LEFT, ::oPDFFontBold, 7 )
       ::nLinhaPDF -= 10
    NEXT
+   IF ! Empty( ::aEmit[ "fone" ] )
+      ::DrawTexto( nPosIni, ::nLinhaPDF, 220, NIL, "Fone: " + ::FormataTelefone( ::aEmit[ "fone" ] ), HPDF_TALIGN_LEFT, ::oPDFFontBold, 7 )
+      ::nLinhaPDF -= 10
+   ENDIF
 
    ::DrawTexto( 6, ::nLinhaPDF, 220, NIL, Replicate( "-", 80 ), HPDF_TALIGN_CENTER, ::oPDFFontNormal, 8 )
    ::nLinhaPDF -= 10
