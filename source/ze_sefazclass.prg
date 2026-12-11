@@ -329,7 +329,7 @@ METHOD XmlSoapPost() CLASS SefazClass
 
 METHOD MicrosoftXmlSoapPost() CLASS SefazClass
 
-   LOCAL oServer, nCont, cRetorno, lOk, cBlocoValido
+   LOCAL oServer, nCont, cRetorno, lOk, cBlocoValido, oError
    LOCAL cSoapAction
 
    cSoapAction := ::cSoapAction
@@ -350,9 +350,10 @@ METHOD MicrosoftXmlSoapPost() CLASS SefazClass
    BEGIN SEQUENCE WITH __BreakBlock()
       oServer:Open( "POST", ::cSoapURL, .F. )
       lOk := .T.
+   RECOVER USING oError
    ENDSEQUENCE
    IF ! lOk
-      ::cXmlRetorno := "<xml>*ERRO* Erro: No Open() do endereço " + ::cSoapURL + "</xml>"
+      ::cXmlRetorno := "<xml>*ERRO* Erro: No Open() do endereço " + ::cSoapURL + ErroOle( oError ) + "</xml>"
       RETURN Nil
    ENDIF
    IF ! Empty( ::cProxyUrl )
@@ -374,9 +375,10 @@ METHOD MicrosoftXmlSoapPost() CLASS SefazClass
    BEGIN SEQUENCE WITH __BreakBlock()
       oServer:Send( ::cXmlSoap )
       lOk := .T.
+   RECOVER USING oError
    ENDSEQUENCE
    IF ! lOk
-      ::cXmlRetorno := "<xml>*ERRO* Erro: Send falhou " + ::cSoapURL + "</xml>"
+      ::cXmlRetorno := "<xml>*ERRO* Erro: Send falhou " + ::cSoapURL + ErroOle( oError ) + "</xml>"
       RETURN Nil
    ENDIF
    cRetorno := oServer:ResponseXML:XML
@@ -722,3 +724,21 @@ FUNCTION SefazClassAviso( xValue )
    ENDIF
 
    RETURN NIL
+
+// texto do erro OLE (MSXML), pra saber o motivo da falha (tempo esgotado, conexao, certificado)
+STATIC FUNCTION ErroOle( oError )
+
+   LOCAL cTexto := ""
+
+   IF ValType( oError ) == "O"
+      IF ValType( oError:Description ) == "C" .AND. ! Empty( oError:Description )
+         cTexto += " - " + AllTrim( oError:Description )
+      ENDIF
+      IF ValType( oError:OsCode ) == "N" .AND. oError:OsCode != 0
+         cTexto += " (0x" + hb_NumToHex( hb_bitAnd( oError:OsCode, 0xFFFFFFFF ), 8 ) + ")"
+      ENDIF
+   ENDIF
+   cTexto := StrTran( StrTran( cTexto, Chr(13), " " ), Chr(10), " " )
+   cTexto := StrTran( StrTran( StrTran( cTexto, "&", "e" ), "<", " " ), ">", " " )
+
+   RETURN cTexto

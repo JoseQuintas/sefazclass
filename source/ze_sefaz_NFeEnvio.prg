@@ -15,7 +15,7 @@ FUNCTION ze_Sefaz_NFeEnvio( Self, cXml, cUF, cCertificado, cAmbiente, lEnvioSinc
    ENDIF
    IF ::cUF == "SP"
       ::lEnvioSinc := .T.
-      ::lEnvioZip  := .T.
+      ::lEnvioZip  := ! ::lContingencia // zip so na Sefaz SP
    ENDIF
    ::aSoapUrlList := SoapList()
    IF XmlNode( cXml, "mod" ) == "65"
@@ -283,7 +283,6 @@ RETURN { ;
    ;
    { "AM",    "4.00H", "https://homnfe.sefaz.am.gov.br/services2/services/NfeAutorizacao4", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
    { "BA",    "4.00H", "https://hnfe.sefaz.ba.gov.br/webservices/NFeAutorizacao4/NFeAutorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
-   { "CE",    "4.00H", "https://nfeh.sefaz.ce.gov.br/nfe4/services/NFeAutorizacao4", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
    { "GO",    "4.00H", "https://homolog.sefaz.go.gov.br/nfe/services/NFeAutorizacao4", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
    { "MG",    "4.00H", "https://hnfe.fazenda.mg.gov.br/nfe2/services/NFeAutorizacao4", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
    { "MS",    "4.00H", "https://hom.nfe.sefaz.ms.gov.br/ws/NFeAutorizacao4", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
@@ -293,7 +292,7 @@ RETURN { ;
    { "RS",    "4.00H", "https://nfe-homologacao.sefazrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
    { "SP",    "4.00H", "https://homologacao.nfe.fazenda.sp.gov.br/ws/nfeautorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
    { "SVAN",  "4.00H", "https://hom.sefazvirtual.fazenda.gov.br/NFeAutorizacao4/NFeAutorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
-   { "SVCAN", "4.00H", "https://hom.svc.fazenda.gov.br/NFeAutorizacao4/NFeAutorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
+   { "SVCAN", "4.00H", "https://hom.sefazvirtual.fazenda.gov.br/NFeAutorizacao4/NFeAutorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
    { "SVCRS", "4.00H", "https://nfe-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
    { "SVRS",  "4.00H", "https://nfe-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
    ;
@@ -318,7 +317,7 @@ RETURN { ;
    { "RS",    "4.00P", "https://nfe.sefazrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
    { "SP",    "4.00P", "https://nfe.fazenda.sp.gov.br/ws/nfeautorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
    { "SVAN",  "4.00P", "https://www.sefazvirtual.fazenda.gov.br/NFeAutorizacao4/NFeAutorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
-   { "SVCAN", "4.00P", "https://www.svc.fazenda.gov.br/NFeAutorizacao4/NFeAutorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
+   { "SVCAN", "4.00P", "https://www.sefazvirtual.fazenda.gov.br/NFeAutorizacao4/NFeAutorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
    { "SVCRS", "4.00P", "https://nfe.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
    { "SVRS",  "4.00P", "https://nfe.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeAutorizacao4/nfeAutorizacaoLote" }, ;
    ;

@@ -54,7 +54,6 @@ STATIC FUNCTION SoapList()
    ;
    { "AM",    "4.00H", "https://homnfe.sefaz.am.gov.br/services2/services/NfeInutilizacao4", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeInutilizacao4/nfeInutilizacaoNF" }, ;
    { "BA",    "4.00H", "https://hnfe.sefaz.ba.gov.br/webservices/NFeInutilizacao4/NFeInutilizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeInutilizacao4/nfeInutilizacaoNF" }, ;
-   { "CE",    "4.00H", "https://nfeh.sefaz.ce.gov.br/nfe4/services/NFeInutilizacao4", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeInutilizacao4/nfeInutilizacaoNF" }, ;
    { "GO",    "4.00H", "https://homolog.sefaz.go.gov.br/nfe/services/NFeInutilizacao4", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeInutilizacao4/nfeInutilizacaoNF" }, ;
    { "MG",    "4.00H", "https://hnfe.fazenda.mg.gov.br/nfe2/services/NFeInutilizacao4", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeInutilizacao4/nfeInutilizacaoNF" }, ;
    { "MS",    "4.00H", "https://hom.nfe.sefaz.ms.gov.br/ws/NFeInutilizacao4", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeInutilizacao4/nfeInutilizacaoNF" }, ;
@@ -87,7 +86,7 @@ STATIC FUNCTION SoapList()
    { "RS",    "4.00P", "https://nfe.sefazrs.rs.gov.br/ws/nfeinutilizacao/nfeinutilizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeInutilizacao4/nfeInutilizacaoNF" }, ;
    { "SP",    "4.00P", "https://nfe.fazenda.sp.gov.br/ws/nfeinutilizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeInutilizacao4/nfeInutilizacaoNF" }, ;
    { "SVAN",  "4.00P", "https://www.sefazvirtual.fazenda.gov.br/NFeInutilizacao4/NFeInutilizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeInutilizacao4/nfeInutilizacaoNF" }, ;
-   { "SVCAN", "4.00P", "https://www.svc.fazenda.gov.br/NFeInutilizacao4/NFeInutilizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeInutilizacao4/nfeInutilizacaoNF" }, ;
+   { "SVCAN", "4.00P", "https://www.sefazvirtual.fazenda.gov.br/NFeInutilizacao4/NFeInutilizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeInutilizacao4/nfeInutilizacaoNF" }, ;
    { "SVCRS", "4.00P", "https://nfe.svrs.rs.gov.br/ws/nfeinutilizacao/nfeinutilizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeInutilizacao4/nfeInutilizacaoNF" }, ;
    { "SVRS",  "4.00P", "https://nfe.svrs.rs.gov.br/ws/nfeinutilizacao/nfeinutilizacao4.asmx", "http://www.portalfiscal.inf.br/nfe/wsdl/NFeInutilizacao4/nfeInutilizacaoNF" }, ;
    ;
